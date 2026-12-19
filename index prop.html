@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NestGuard AI — Offline-First Smart Property Management</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --secondary: #00897b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #d32f2f;
+      --warn: #ef6c00;
+      --ok: #2e7d32;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      background: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      height: 820px;
+      background: var(--bg);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      border: 6px solid #1e293b;
+      position: relative;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 17px; font-weight: 700; }
+    header small { font-size: 10px; color: #69f0ae; display: block; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .role-btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sos-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      box-shadow: 0 0 0 0 rgba(211,47,47,0.6);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(211,47,47,0.6); }
+      70% { box-shadow: 0 0 0 6px rgba(211,47,47,0); }
+      100% { box-shadow: 0 0 0 0 rgba(211,47,47,0); }
+    }
+    main {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+      border: 1px solid var(--border);
+    }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-val { font-size: 19px; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    h2 { font-size: 16px; color: var(--text); margin-bottom: 2px; }
+    h3 { font-size: 14px; color: var(--text); margin-bottom: 6px; }
+    p.sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .ticket {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .ticket-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .ticket-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .CRITICAL { background: #ffebee; color: var(--danger); }
+    .HIGH { background: #fff3e0; color: var(--warn); }
+    .NORMAL { background: #e8f5e9; color: var(--ok); }
+    .INFO { background: #e3f2fd; color: var(--primary); }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-secondary { background: var(--secondary); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-sm { padding: 7px 10px; font-size: 12px; margin-top: 6px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preview-box {
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-top: 8px;
+      color: #0d47a1;
+      line-height: 1.45;
+    }
+    .ok-box { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+    .warn-box { background: #fff8e1; border: 1px solid #ffe082; color: #e65100; }
+    .danger-box { background: #ffebee; border: 1px solid #ef9a9a; color: #b71c1c; }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .photo-slot {
+      height: 115px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      overflow: hidden;
+      background: #f8fafc;
+      position: relative;
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 8px; }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 7px 2px;
+      flex-shrink: 0;
+    }
+    nav button {
+      background: none;
+      border: none;
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 2px;
+      font-weight: 600;
+    }
+    nav button.active { color: var(--primary); }
+    nav button span.icon { font-size: 17px; }
+    .hidden { display: none !important; }
+    .msg { font-size: 12px; font-weight: 600; color: var(--ok); margin-top: 8px; }
+
+    /* Extra Service Dashboard Pills */
+    .service-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .service-tile {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .service-tile:hover, .service-tile.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .service-tile .s-icon { font-size: 18px; }
+    .service-tile .s-title { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .service-tile .s-sub { font-size: 10px; color: var(--muted); }
+
+    /* Digital Twin 3D-style grid */
+    .twin-floor {
+      background: #e2e8f0;
+      padding: 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+      transform: perspective(600px) rotateX(8deg);
+      border: 1px solid #cbd5e1;
+    }
+    .twin-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .twin-unit {
+      padding: 8px 4px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      border: 2px solid transparent;
+    }
+    .twin-unit.ok { background: var(--ok); }
+    .twin-unit.warn { background: var(--warn); }
+    .twin-unit.crit { background: var(--danger); }
+    .twin-unit.vacant { background: #64748b; }
+    .twin-unit.selected { border-color: #0f172a; }
+
+    /* IoT Progress Bars */
+    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--secondary); transition: width 0.3s; }
+    .bar-fill.warn { background: var(--warn); }
+
+    /* AI Chat */
+    .chat-box {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .bubble {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      max-width: 88%;
+      line-height: 1.35;
+    }
+    .bubble.bot { background: #e3f2fd; color: #0d47a1; align-self: flex-start; }
+    .bubble.user { background: var(--primary); color: #fff; align-self: flex-end; }
+
+    /* Signature canvas */
+    #sigPad {
+      width: 100%;
+      height: 110px;
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      background: #fff;
+      touch-action: none;
+      cursor: crosshair;
+      margin-top: 6px;
+    }
+
+    /* Security feed tile */
+    .cctv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .cctv-cam {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      position: relative;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rec-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #ef4444;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 350px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>
+      <div>
+        <h1>NestGuard AI</h1>
+        <small>● On-Device Edge AI • Offline Ready</small>
+      </div>
+      <div class="header-actions">
+        <button class="sos-btn" onclick="openSosModal()">SOS</button>
+        <button class="role-btn" id="roleToggle" onclick="toggleRole()">Owner</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 0: HUB -->
+      <section id="tab-0">
+        <h2 id="hubTitle">Owner Overview — GreenView Residency</h2>
+        <div class="stats" style="margin-top:8px;">
+          <div class="card">
+            <div class="stat-lbl" id="stat1Label">Rent Collected</div>
+            <div class="stat-val" id="stat1Val">10 / 12</div>
+          </div>
+          <div class="card">
+            <div class="stat-lbl">Open Tickets</div>
+            <div class="stat-val" id="openCount">2</div>
+          </div>
+        </div>
+
+        <!-- 1. RENT PAYMENT -->
+        <div class="card" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>💳 Rent Payment</h3>
+            <span class="badge NORMAL" id="rentStatusBadge">₹14,500 Due</span>
+          </div>
+          <p class="sub">Pay monthly rent directly or record owner-verified offline payments.</p>
+          <div class="btn-row" style="margin-top:8px;">
+            <select id="rentUnit">
+              <option>Flat 204 — ₹14,500</option>
+              <option>Flat 108 — ₹13,000</option>
+              <option>Flat 302 — ₹16,000</option>
+            </select>
+            <select id="rentMethod">
+              <option>UPI (GPay / PhonePe)</option>
+              <option>Bank Transfer (IMPS)</option>
+              <option>Debit / Credit Card</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary" onclick="payRent()">Pay / Record Rent Now</button>
+          <div id="rentHistory" class="preview-box ok-box hidden"></div>
+        </div>
+
+        <!-- PREDICTIVE MAINTENANCE AI -->
+        <div class="card" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>🧠 Predictive Maintenance AI</h3>
+            <span class="badge HIGH">2 Risk Alerts</span>
+          </div>
+          <div id="predictiveBox" class="preview-box warn-box" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- TICKETS + AUTO ASSIGNMENT -->
+        <h3 style="margin-top:12px;" id="ticketListTitle">Maintenance Tickets (tap to cycle status)</h3>
+        <div id="ticketList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
+      <!-- TAB 1: SNAP TO TICKET -->
+      <section id="tab-1" class="hidden">
+        <h2>Snap-to-Ticket & Auto-Assign</h2>
+        <p class="sub">Snap a photo or speak a complaint. On-device AI classifies urgency and automatically assigns a suitable technician.</p>
+        <div class="card" style="margin-top:10px;">
+          <div class="btn-row">
+            <button class="btn btn-outline" style="margin-top:0;" onclick="document.getElementById('ticketPhoto').click()">📷 Snap Photo</button>
+            <button class="btn btn-outline" style="margin-top:0;" onclick="startVoice()">🎤 Voice Note</button>
+          </div>
+          <input type="file" id="ticketPhoto" accept="image/*" class="hidden" onchange="previewTicketPhoto(event)" />
+          <img id="ticketImgPreview" class="hidden" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-top:10px;" />
+
+          <label>Flat / Room Number</label>
+          <input type="text" id="unitInput" value="Flat 204" />
+
+          <label>Issue Description</label>
+          <textarea id="issueInput" rows="3" placeholder="e.g., Switchboard sparking in bedroom" oninput="updateTriagePreview()"></textarea>
+
+          <div id="triagePreview" class="preview-box hidden"></div>
+          <button class="btn" onclick="saveTicket()">Save & Auto-Assign Technician</button>
+          <div id="ticketMsg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DISPUTE SHIELD & E-SIGN -->
+      <section id="tab-2" class="hidden">
+        <h2>Dispute Shield & E-Sign</h2>
+        <p class="sub">Compare Move-In/Move-Out photos locally and digitally sign rental agreements.</p>
+        <div class="card" style="margin-top:10px;">
+          <h3>🛡️ Move-In / Move-Out Diff Check</h3>
+          <div class="photo-grid">
+            <div class="photo-slot" id="beforeSlot" onclick="document.getElementById('beforeFile').click()">Tap to upload<br/>Move-In Photo</div>
+            <div class="photo-slot" id="afterSlot" onclick="document.getElementById('afterFile').click()">Tap to upload<br/>Move-Out Photo</div>
+          </div>
+          <input type="file" id="beforeFile" accept="image/*" class="hidden" onchange="loadShieldPhoto(event, 'before')" />
+          <input type="file" id="afterFile" accept="image/*" class="hidden" onchange="loadShieldPhoto(event, 'after')" />
+          <button class="btn" onclick="runDiffCheck()">Run On-Device Diff Check</button>
+          <div id="diffResult" class="preview-box ok-box hidden"></div>
+          <button class="btn btn-outline hidden" id="printReportBtn" onclick="window.print()">Export / Print Inspection Report (PDF)</button>
+        </div>
+
+        <!-- DIGITAL AGREEMENT & E-SIGN -->
+        <div class="card" style="margin-top:10px;">
+          <h3>✍️ Digital Agreement & E-Sign</h3>
+          <label>Tenant Name</label>
+          <input type="text" id="signName" value="Arjun Mehta" />
+          <label>Agreement Summary</label>
+          <textarea id="signTerms" rows="2">Flat 204 • Rent ₹14,500/mo • Deposit ₹45,000 • Lock-in 6 months.</textarea>
+          <label>Draw Signature Below</label>
+          <canvas id="sigPad"></canvas>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="clearSig()">Clear</button>
+            <button class="btn btn-secondary btn-sm" onclick="saveAgreement()">Sign & Save</button>
+          </div>
+          <div id="signStatus" class="preview-box ok-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SCAN OCR, TNEB & IoT -->
+      <section id="tab-3" class="hidden">
+        <h2>Bills, TNEB & IoT Monitoring</h2>
+
+        <!-- 3. EB BILL STRAIGHT LINK TO TNEB -->
+        <div class="card" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>⚡ EB Bill — Direct TNEB Link</h3>
+            <span class="badge INFO">TANGEDCO</span>
+          </div>
+          <p class="sub">Save your TNEB consumer number and jump straight to the official Tamil Nadu EB portal to view or pay bills.</p>
+          <label>TNEB Consumer Number</label>
+          <input type="text" id="tnebNo" placeholder="e.g., 09-123-456-789" oninput="localStorage.setItem('nestguard_tneb_no', this.value)" />
+          <a class="btn btn-secondary" href="https://www.tangedco.org/en/tangedco/" target="_blank" rel="noopener noreferrer">Open Official TNEB Portal ↗</a>
+          <a class="btn btn-outline btn-sm" href="https://www.tnebnet.org/awp/login" target="_blank" rel="noopener noreferrer">Direct TNEB Quick Pay / Login ↗</a>
+        </div>
+
+        <!-- SUB-METER SPLIT -->
+        <div class="card" style="margin-top:10px;">
+          <h3>🧮 Sub-Meter Bill Split Calculator</h3>
+          <div class="grid-3">
+            <div><label>Prev</label><input type="number" id="prevMeter" value="1040" oninput="calcSplit()" /></div>
+            <div><label>Curr</label><input type="number" id="currMeter" value="1185" oninput="calcSplit()" /></div>
+            <div><label>Split</label><input type="number" id="roommates" value="3" min="1" oninput="calcSplit()" /></div>
+          </div>
+          <div id="splitOutput" class="preview-box"></div>
+        </div>
+
+        <!-- IoT ELECTRICITY & WATER MONITORING -->
+        <div class="card" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>📡 IoT Electricity & Water</h3>
+            <button class="role-btn" style="color:var(--primary);border-color:var(--primary);background:#fff;" onclick="refreshIot()">Refresh</button>
+          </div>
+          <label>Electricity Usage: <span id="iotElecText">145 / 250 kWh</span></label>
+          <div class="bar-wrap"><div class="bar-fill" id="iotElecBar" style="width:58%;"></div></div>
+          <label>Water Tank Level / Daily Use: <span id="iotWaterText">72% (410 L today)</span></label>
+          <div class="bar-wrap"><div class="bar-fill" id="iotWaterBar" style="width:72%;background:#0284c7;"></div></div>
+          <div id="iotAlert" class="preview-box ok-box" style="margin-top:8px;">All IoT sensors normal. No leak or surge detected.</div>
+        </div>
+
+        <!-- LEASE ANALYZER -->
+        <div class="card" style="margin-top:10px;">
+          <h3>📄 Zero-Cloud Lease Analyzer</h3>
+          <p class="sub">Paste rental agreement text to extract key terms and penalty flags locally.</p>
+          <textarea id="leaseInput" rows="3" style="margin-top:8px;" placeholder="e.g., Monthly rent Rs. 14500 due before 5th. Deposit Rs. 45000. Lock-in 6 months. Painting charges apply on move-out."></textarea>
+          <button class="btn" onclick="analyzeLease()">Analyze Lease (Zero-Cloud)</button>
+          <div id="leaseOutput" class="preview-box warn-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXTRA SERVICE DASHBOARD -->
+      <section id="tab-4" class="hidden">
+        <h2>Extra Service Dashboard</h2>
+        <p class="sub">All NestGuard AI smart add-ons in one place. Tap a module below to open it.</p>
+
+        <div class="service-grid">
+          <div class="service-tile active" id="tile-assistant" onclick="openExtra('assistant')">
+            <div class="s-icon">🤖</div>
+            <div class="s-title">Property AI Assistant</div>
+            <div class="s-sub">Smart owner/tenant Q&A</div>
+          </div>
+          <div class="service-tile" id="tile-twin" onclick="openExtra('twin')">
+            <div class="s-icon">🏢</div>
+            <div class="s-title">Digital Twin 3D</div>
+            <div class="s-sub">Interactive unit map</div>
+          </div>
+          <div class="service-tile" id="tile-visitor" onclick="openExtra('visitor')">
+            <div class="s-icon">🪪</div>
+            <div class="s-title">Visitor & QR Pass</div>
+            <div class="s-sub">Entry/exit gate logs</div>
+          </div>
+          <div class="service-tile" id="tile-security" onclick="openExtra('security')">
+            <div class="s-icon">📹</div>
+            <div class="s-title">Smart Security</div>
+            <div class="s-sub">CCTV & anomaly alerts</div>
+          </div>
+          <div class="service-tile" id="tile-market" onclick="openExtra('market')" style="grid-column:span 2;">
+            <div class="s-icon">🛒</div>
+            <div class="s-title">Tenant Community Marketplace</div>
+            <div class="s-sub">Rooms, parking spaces & local services</div>
+          </div>
+          <div class="service-tile" id="tile-trust" onclick="openExtra('trust')">
+            <div class="s-icon">🏆</div>
+            <div class="s-title">Trust Score Passport</div>
+            <div class="s-sub">Portable tenant score</div>
+          </div>
+          <div class="service-tile" id="tile-outage" onclick="openExtra('outage')">
+            <div class="s-icon">🔌</div>
+            <div class="s-title">Outage Mesh Board</div>
+            <div class="s-sub">Power/water ETA alerts</div>
+          </div>
+          <div class="service-tile" id="tile-roi" onclick="openExtra('roi')" style="grid-column:span 2;">
+            <div class="s-icon">📈</div>
+            <div class="s-title">Owner ROI & Revenue Simulator</div>
+            <div class="s-sub">Instant cashflow & yield calculator (Hackathon Demo)</div>
+          </div>
+          <div class="service-tile" id="tile-sync" onclick="openExtra('sync')">
+            <div class="s-icon">🔄</div>
+            <div class="s-title">Offline P2P Sync</div>
+            <div class="s-sub">Zero-cloud state transfer</div>
+          </div>
+          <div class="service-tile" id="tile-eco" onclick="openExtra('eco')">
+            <div class="s-icon">🌿</div>
+            <div class="s-title">Eco-Score & Carbon</div>
+            <div class="s-sub">Green building rating</div>
+          </div>
+        </div>
+
+        <!-- EXTRA 1: PROPERTY AI ASSISTANT -->
+        <div class="card" id="extra-assistant" style="margin-top:10px;">
+          <h3>🤖 Property AI Assistant (Offline)</h3>
+          <div class="chat-box" id="chatBox">
+            <div class="bubble bot">Hi! Ask me about rent, TNEB bill link, maintenance technicians, lease terms, visitors, or SOS.</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="text" id="chatInput" placeholder="e.g., How to pay EB bill?" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="btn" style="width:auto;margin-top:0;padding:0 14px;" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+
+        <!-- EXTRA 2: DIGITAL TWIN PROPERTY -->
+        <div class="card hidden" id="extra-twin" style="margin-top:10px;">
+          <h3>🏢 Digital Twin Property (Interactive)</h3>
+          <p class="sub">Tap any flat to inspect live occupancy, rent, and maintenance status.</p>
+          <div class="twin-floor">
+            <div style="font-size:10px;font-weight:700;color:#334155;">GreenView Residency — Isometric Unit View</div>
+            <div class="twin-row" id="twinGrid"></div>
+          </div>
+          <div id="twinInfo" class="preview-box" style="margin-top:10px;">Tap a flat above to inspect details.</div>
+        </div>
+
+        <!-- EXTRA 3: VISITOR MANAGEMENT -->
+        <div class="card hidden" id="extra-visitor" style="margin-top:10px;">
+          <h3>🪪 Visitor Management & QR Pass</h3>
+          <div class="btn-row">
+            <input type="text" id="visName" placeholder="Visitor Name" />
+            <input type="text" id="visFlat" value="Flat 204" />
+          </div>
+          <button class="btn btn-secondary" onclick="addVisitor()">Generate QR Gate Pass</button>
+          <div id="qrPreview" class="preview-box ok-box hidden" style="text-align:center;"></div>
+          <div id="visitorList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+        </div>
+
+        <!-- EXTRA 4: SMART SECURITY MONITORING -->
+        <div class="card hidden" id="extra-security" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>📹 Smart Security Monitoring</h3>
+            <span class="badge NORMAL">4 Cams Online</span>
+          </div>
+          <div class="cctv-grid">
+            <div class="cctv-cam"><div><span class="rec-dot"></span>CAM-01 Gate</div><div style="color:#86efac;">● Normal</div></div>
+            <div class="cctv-cam"><div><span class="rec-dot"></span>CAM-02 Parking</div><div style="color:#fde047;">⚠ Motion 2m ago</div></div>
+            <div class="cctv-cam"><div><span class="rec-dot"></span>CAM-03 Lobby</div><div style="color:#86efac;">● Normal</div></div>
+            <div class="cctv-cam"><div><span class="rec-dot"></span>CAM-04 Terrace</div><div style="color:#86efac;">● Normal</div></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="simulateAnomaly()">Run Anomaly Detection Scan</button>
+          <div id="secStatus" class="preview-box ok-box" style="margin-top:8px;">AI motion scan ready. No intrusion detected.</div>
+        </div>
+
+        <!-- EXTRA 5: TENANT COMMUNITY MARKETPLACE -->
+        <div class="card hidden" id="extra-market" style="margin-top:10px;">
+          <h3>🛒 Tenant Community Marketplace</h3>
+          <p class="sub">Find or post rooms, parking spaces, and local services inside your community.</p>
+          <div class="btn-row" style="margin-top:6px;">
+            <input type="text" id="mktTitle" placeholder="e.g., Covered Car Parking" />
+            <input type="text" id="mktPrice" placeholder="e.g., ₹1,200/mo" />
+          </div>
+          <button class="btn btn-sm" onclick="addMarketItem()">+ Post Listing</button>
+          <div id="marketList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+        </div>
+
+        <!-- EXTRA 6 (HACKATHON): TENANT TRUST SCORE & DEPOSIT PASSPORT -->
+        <div class="card hidden" id="extra-trust" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>🏆 Tenant Trust Score Passport</h3>
+            <span class="badge NORMAL" id="trustBadge">92 / 100 • Gold</span>
+          </div>
+          <p class="sub">On-device verifiable score built from on-time rent, zero-damage inspections, and low utility waste. Helps tenants unlock lower deposits.</p>
+          <div class="preview-box ok-box" id="trustDetails" style="margin-top:8px;">
+            • On-time Rent Streak: <strong>11/12 months (+40)</strong><br/>
+            • Dispute Shield Damage Check: <strong>Clean (+30)</strong><br/>
+            • IoT Energy Efficiency: <strong>Top 15% (+22)</strong>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="alert('Offline Trust Passport Hash copied for sharing with future landlords!')">Share Portable Trust Hash</button>
+        </div>
+
+        <!-- EXTRA 7 (HACKATHON): OFFLINE OUTAGE MESH BOARD -->
+        <div class="card hidden" id="extra-outage" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3>🔌 Power & Water Outage Mesh</h3>
+            <span class="badge INFO">Local Sync</span>
+          </div>
+          <p class="sub">Report local power cuts or water shutdowns and track backup generator battery even offline.</p>
+          <div class="btn-row" style="margin-top:6px;">
+            <select id="outageType">
+              <option>Power Cut (TNEB)</option>
+              <option>Water Tank Empty</option>
+              <option>Lift Maintenance</option>
+            </select>
+            <input type="text" id="outageEta" value="ETA: 45 min" />
+          </div>
+          <button class="btn btn-sm" onclick="postOutage()">Broadcast to Residents</button>
+          <div id="outageList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+        </div>
+
+        <!-- EXTRA 8 (HACKATHON): OWNER ROI & REVENUE SIMULATOR -->
+        <div class="card hidden" id="extra-roi" style="margin-top:10px;">
+          <h3>📈 Owner ROI & Revenue Simulator</h3>
+          <p class="sub">Slide to simulate occupancy & rent changes on-device.</p>
+          <label>Avg Monthly Rent / Flat: <strong id="roiRentVal">₹14,500</strong></label>
+          <input type="range" id="roiRent" min="8000" max="35000" step="500" value="14500" oninput="calcRoi()" />
+          <label>Occupied Flats (of 12): <strong id="roiOccVal">10 / 12</strong></label>
+          <input type="range" id="roiOcc" min="1" max="12" step="1" value="10" oninput="calcRoi()" />
+          <label>Monthly Maintenance Budget: <strong id="roiMaintVal">₹18,000</strong></label>
+          <input type="range" id="roiMaint" min="5000" max="50000" step="1000" value="18000" oninput="calcRoi()" />
+          <div id="roiOutput" class="preview-box" style="margin-top:8px;"></div>
+        </div>
+        <!-- EXTRA 9: OFFLINE P2P SYNC -->
+        <div class="card hidden" id="extra-sync" style="margin-top:10px;">
+          <h3>🔄 Offline P2P State Sync (Zero-Cloud)</h3>
+          <p class="sub">Export an encrypted-style local snapshot token to sync tickets, rent &amp; visitors between Owner and Tenant devices without internet.</p>
+          <button class="btn" onclick="exportSyncToken()">Generate Sync Token</button>
+          <textarea id="syncTokenBox" rows="3" style="margin-top:8px;font-family:monospace;font-size:11px;" placeholder="Paste sync token here to import..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="copySyncToken()">Copy Token</button>
+            <button class="btn btn-secondary btn-sm" onclick="importSyncToken()">Import &amp; Merge</button>
+          </div>
+          <div id="syncMsg" class="preview-box ok-box hidden"></div>
+        </div>
+
+        <!-- EXTRA 10: ECO-SCORE & CARBON SAVER -->
+        <div class="card hidden" id="extra-eco" style="margin-top:10px;">
+          <h3>🌿 Green Building Eco-Score</h3>
+          <p class="sub">Live sustainability rating computed from on-device IoT electricity &amp; water telemetry.</p>
+          <div id="ecoSummary" class="preview-box ok-box" style="margin-top:8px;"></div>
+          <button class="btn btn-outline" onclick="calcEcoScore()">Recalculate Eco-Score</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- EMERGENCY SOS MODAL -->
+    <div class="modal-bg hidden" id="sosModal">
+      <div class="modal">
+        <h3 style="color:var(--danger);font-size:16px;">🚨 Emergency SOS Alert</h3>
+        <p class="sub" style="margin-top:4px;">Send an instant alert with your flat number to the Property Owner, Security Desk, and authorized contacts.</p>
+        <div class="preview-box danger-box" id="sosStatus">Ready to trigger alert for <strong>Flat 204</strong>.</div>
+        <button class="btn btn-danger" onclick="triggerSos()">Send Emergency Alert Now</button>
+        <button class="btn btn-outline" onclick="closeSosModal()">Cancel</button>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active" onclick="switchTab(0, this)"><span class="icon">📊</span>Hub</button>
+      <button onclick="switchTab(1, this)"><span class="icon">📷</span>Ticket AI</button>
+      <button onclick="switchTab(2, this)"><span class="icon">🛡️</span>Shield</button>
+      <button onclick="switchTab(3, this)"><span class="icon">⚡</span>Bills/IoT</button>
+      <button onclick="switchTab(4, this)"><span class="icon">🧩</span>Extras</button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nestguard_ai_tickets_v2';
+    const TECH_MAP = {
+      Plumbing: 'Ravi Kumar (Plumber)',
+      Electrical: 'Suresh B (Electrician)',
+      Carpentry: 'Manoj S (Carpenter)',
+      General: 'Karthik (Handyman)'
+    };
+    const defaultTickets = [
+      { id: 'T-101', title: 'Bathroom tap leaking continuously', category: 'Plumbing', urgency: 'HIGH', unit: 'Flat 204', status: 'Open', tech: TECH_MAP.Plumbing },
+      { id: 'T-102', title: 'Exposed switchboard near balcony', category: 'Electrical', urgency: 'CRITICAL', unit: 'Flat 108', status: 'Assigned', tech: TECH_MAP.Electrical },
+      { id: 'T-103', title: 'Wardrobe hinge loose', category: 'Carpentry', urgency: 'NORMAL', unit: 'Flat 302', status: 'Resolved', tech: TECH_MAP.Carpentry }
+    ];
+
+    let isOwner = true;
+    let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultTickets;
+    let rentPayments = JSON.parse(localStorage.getItem('nestguard_rent_v1') || '[]');
+    let visitors = JSON.parse(localStorage.getItem('nestguard_visitors_v1') || '[{"name":"Swiggy Delivery","flat":"Flat 204","time":"06:40 PM","code":"NG-4821"}]');
+    let marketItems = JSON.parse(localStorage.getItem('nestguard_market_v1') || '[{"title":"Covered Bike Parking (Slot B2)","price":"₹600/mo","by":"Flat 108"},{"title":"Trusted Maid / Cooking Service","price":"₹3,500/mo","by":"Flat 302"},{"title":"Shared Room Available (Male)","price":"₹7,250/mo","by":"Flat 204"}]');
+    let beforeImg = null, afterImg = null;
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    }
+
+    function toggleRole() {
+      isOwner = !isOwner;
+      document.getElementById('roleToggle').textContent = isOwner ? 'Owner' : 'Tenant';
+      document.getElementById('hubTitle').textContent = isOwner ? 'Owner Overview — GreenView Residency' : 'Tenant Hub — Flat 204';
+      document.getElementById('stat1Label').textContent = isOwner ? 'Rent Collected' : 'Next Rent Due';
+      document.getElementById('stat1Val').textContent = isOwner ? '10 / 12' : '₹14,500';
+      document.getElementById('ticketListTitle').textContent = isOwner ? 'Maintenance Tickets (tap to cycle status)' : 'Your Submitted Tickets';
+      renderTickets();
+    }
+
+    function switchTab(idx, btn) {
+      for (let i = 0; i < 5; i++) {
+        document.getElementById('tab-' + i).classList.toggle('hidden', i !== idx);
+      }
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openExtra(name) {
+      ['assistant','twin','visitor','security','market','trust','outage','roi','sync','eco'].forEach(k => {
+        document.getElementById('extra-' + k).classList.toggle('hidden', k !== name);
+        document.getElementById('tile-' + k).classList.toggle('active', k === name);
+      });
+    }
+
+    function renderTickets() {
+      const list = document.getElementById('ticketList');
+      list.innerHTML = '';
+      document.getElementById('openCount').textContent = tickets.filter(t => t.status !== 'Resolved').length;
+      tickets.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'card ticket';
+        div.onclick = () => {
+          if (!isOwner) return;
+          t.status = t.status === 'Open' ? 'Assigned' : (t.status === 'Assigned' ? 'Resolved' : 'Open');
+          saveLocal();
+          renderTickets();
+        };
+        const assigned = t.tech || TECH_MAP[t.category] || TECH_MAP.General;
+        div.innerHTML = `
+          <div>
+            <div class="ticket-title">${t.title}</div>
+            <div class="ticket-meta">${t.unit} • ${t.category} • ${t.status}<br/>Auto-Assigned: <strong>${assigned}</strong></div>
+          </div>
+          <span class="badge ${t.urgency}">${t.urgency}</span>
+        `;
+        list.appendChild(div);
+      });
+      renderPredictive();
+    }
+
+    function renderPredictive() {
+      const plumbing = tickets.filter(t => t.category === 'Plumbing').length;
+      const elec = tickets.filter(t => t.category === 'Electrical').length;
+      document.getElementById('predictiveBox').innerHTML =
+        `• <strong>Plumbing Risk (${plumbing >= 1 ? 'Medium' : 'Low'}):</strong> Schedule overhead tank valve check before monsoon.<br/>` +
+        `• <strong>Electrical Risk (${elec >= 1 ? 'High' : 'Low'}):</strong> Inspect balcony switchboard earthing in Flat 108.`;
+    }
+
+    function payRent() {
+      const unit = document.getElementById('rentUnit').value;
+      const method = document.getElementById('rentMethod').value;
+      const receipt = 'RCP-' + Math.floor(10000 + Math.random() * 89999);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      rentPayments.unshift({ unit, method, receipt, time });
+      localStorage.setItem('nestguard_rent_v1', JSON.stringify(rentPayments.slice(0, 5)));
+      document.getElementById('rentStatusBadge').textContent = 'Paid ✓';
+      const box = document.getElementById('rentHistory');
+      box.classList.remove('hidden');
+      box.innerHTML = `<strong>Payment Recorded (${receipt})</strong><br/>${unit} via ${method} at ${time}.`;
+    }
+
+    function classify(text) {
+      const s = text.toLowerCase();
+      let category = 'General';
+      if (['leak','tap','pipe','water','drain','flush','sink','tank'].some(k => s.includes(k))) category = 'Plumbing';
+      else if (['wire','switch','shock','spark','fan','light','ac','power','socket'].some(k => s.includes(k))) category = 'Electrical';
+      else if (['door','lock','hinge','wood','cupboard','window','wardrobe'].some(k => s.includes(k))) category = 'Carpentry';
+
+      let urgency = 'NORMAL';
+      if (['spark','shock','fire','burst','flood','exposed','smoke'].some(k => s.includes(k))) urgency = 'CRITICAL';
+      else if (['leak','broken','no power','stuck','overflow'].some(k => s.includes(k))) urgency = 'HIGH';
+      return { category, urgency, tech: TECH_MAP[category] };
+    }
+
+    function updateTriagePreview() {
+      const val = document.getElementById('issueInput').value.trim();
+      const box = document.getElementById('triagePreview');
+      if (!val) { box.classList.add('hidden'); return; }
+      const { category, urgency, tech } = classify(val);
+      box.classList.remove('hidden');
+      box.innerHTML = `On-Device AI → Category: <strong>${category}</strong> • Urgency: <strong>${urgency}</strong><br/>Auto-Assign: <strong>${tech}</strong>`;
+    }
+
+    function previewTicketPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('ticketImgPreview');
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Voice recognition is supported in Chrome / Edge.'); return; }
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      rec.onresult = (e) => {
+        document.getElementById('issueInput').value = e.results[0][0].transcript;
+        updateTriagePreview();
+      };
+      rec.start();
+    }
+
+    function saveTicket() {
+      const title = document.getElementById('issueInput').value.trim();
+      const unit = document.getElementById('unitInput').value.trim() || 'Flat 204';
+      if (!title) return;
+      const { category, urgency, tech } = classify(title);
+      tickets.unshift({ id: 'T-' + Math.floor(104 + Math.random() * 890), title, category, urgency, unit, status: 'Assigned', tech });
+      saveLocal();
+      renderTickets();
+      document.getElementById('issueInput').value = '';
+      document.getElementById('triagePreview').classList.add('hidden');
+      document.getElementById('ticketImgPreview').classList.add('hidden');
+      document.getElementById('ticketMsg').textContent = `Saved locally & assigned to ${tech}.`;
+    }
+
+    function loadShieldPhoto(e, which) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const slot = document.getElementById(which === 'before' ? 'beforeSlot' : 'afterSlot');
+      slot.innerHTML = `<img src="${url}" />`;
+      const img = new Image();
+      img.onload = () => { if (which === 'before') beforeImg = img; else afterImg = img; };
+      img.src = url;
+    }
+
+    function runDiffCheck() {
+      const res = document.getElementById('diffResult');
+      if (!beforeImg || !afterImg) {
+        res.classList.remove('hidden');
+        res.textContent = 'Please upload both Move-In and Move-Out photos first.';
+        return;
+      }
+      const size = 64;
+      const c1 = document.createElement('canvas'); c1.width = c1.height = size;
+      const c2 = document.createElement('canvas'); c2.width = c2.height = size;
+      const ctx1 = c1.getContext('2d'), ctx2 = c2.getContext('2d');
+      ctx1.drawImage(beforeImg, 0, 0, size, size);
+      ctx2.drawImage(afterImg, 0, 0, size, size);
+      const d1 = ctx1.getImageData(0, 0, size, size).data;
+      const d2 = ctx2.getImageData(0, 0, size, size).data;
+      let diff = 0;
+      for (let i = 0; i < d1.length; i += 4) {
+        if (Math.abs(d1[i]-d2[i]) + Math.abs(d1[i+1]-d2[i+1]) + Math.abs(d1[i+2]-d2[i+2]) > 75) diff++;
+      }
+      const pct = ((diff / (size * size)) * 100).toFixed(1);
+      const verdict = pct < 8 ? 'Normal wear & tear — 100% Deposit Refund' : (pct < 22 ? 'Minor surface changes — Manual review suggested' : 'Significant change detected — Inspect damage');
+      res.classList.remove('hidden');
+      res.innerHTML = `<strong>Visual Diff Score: ${pct}%</strong><br/>${verdict}<br/><small>Processed 100% locally on device.</small>`;
+      document.getElementById('printReportBtn').classList.remove('hidden');
+    }
+
+    // E-Sign Canvas
+    const sigPad = document.getElementById('sigPad');
+    const sCtx = sigPad.getContext('2d');
+    let drawing = false;
+    function getPos(e) {
+      const r = sigPad.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: (pt.clientX - r.left) * (sigPad.width / r.width), y: (pt.clientY - r.top) * (sigPad.height / r.height) };
+    }
+    ['mousedown','touchstart'].forEach(ev => sigPad.addEventListener(ev, e => { drawing = true; const p = getPos(e); sCtx.beginPath(); sCtx.moveTo(p.x, p.y); e.preventDefault(); }));
+    ['mousemove','touchmove'].forEach(ev => sigPad.addEventListener(ev, e => { if (!drawing) return; const p = getPos(e); sCtx.lineWidth = 2; sCtx.lineTo(p.x, p.y); sCtx.stroke(); e.preventDefault(); }));
+    ['mouseup','mouseleave','touchend'].forEach(ev => sigPad.addEventListener(ev, () => drawing = false));
+    function clearSig() { sCtx.clearRect(0, 0, sigPad.width, sigPad.height); }
+    function saveAgreement() {
+      const name = document.getElementById('signName').value.trim() || 'Tenant';
+      const box = document.getElementById('signStatus');
+      box.classList.remove('hidden');
+      box.innerHTML = `✅ Digitally signed by <strong>${name}</strong> on ${new Date().toLocaleDateString()} and saved locally.`;
+    }
+
+    function calcSplit() {
+      const prev = parseInt(document.getElementById('prevMeter').value) || 0;
+      const curr = parseInt(document.getElementById('currMeter').value) || 0;
+      const split = Math.max(1, parseInt(document.getElementById('roommates').value) || 1);
+      const units = Math.max(0, curr - prev);
+      const total = units * 7.5;
+      const each = total / split;
+      document.getElementById('splitOutput').textContent = `Consumed: ${units} units • Total: ₹${total.toFixed(2)} • Per Person: ₹${each.toFixed(2)} (@ ₹7.50/unit)`;
+    }
+
+    function refreshIot() {
+      const kwh = Math.floor(120 + Math.random() * 115);
+      const water = Math.floor(35 + Math.random() * 60);
+      const pct = Math.min(100, Math.round((kwh / 250) * 100));
+      document.getElementById('iotElecText').textContent = `${kwh} / 250 kWh`;
+      const eBar = document.getElementById('iotElecBar');
+      eBar.style.width = pct + '%';
+      eBar.classList.toggle('warn', pct > 75);
+      document.getElementById('iotWaterText').textContent = `${water}% (${Math.round(water * 5.7)} L today)`;
+      document.getElementById('iotWaterBar').style.width = water + '%';
+      const alertBox = document.getElementById('iotAlert');
+      alertBox.className = 'preview-box ' + (pct > 75 ? 'warn-box' : 'ok-box');
+      alertBox.textContent = pct > 75 ? '⚠️ High electricity usage spike detected. Check AC/geyser load.' : 'All IoT sensors normal. No leak or surge detected.';
+    }
+
+    function analyzeLease() {
+      const text = document.getElementById('leaseInput').value.trim();
+      const out = document.getElementById('leaseOutput');
+      if (!text) return;
+      const rent = (text.match(/(?:rent|monthly)[:\s₹Rs.]*([\d,]{4,7})/i) || [])[1] || 'Not found';
+      const deposit = (text.match(/(?:deposit|advance)[:\s₹Rs.]*([\d,]{4,7})/i) || [])[1] || 'Not found';
+      const due = (text.match(/(?:due|before|by)[:\s]*(\d{1,2}(?:st|nd|rd|th)?)/i) || [])[1] || 'Not specified';
+      const lockIn = (text.match(/lock[-\s]?in[:\s]*(\d+\s*(?:months?|years?))/i) || [])[1] || 'Not specified';
+      const flag = /paint|penalty|deduct/i.test(text) ? '⚠️ Penalty/painting deduction clause detected' : '✅ No hidden penalty keywords detected';
+      out.classList.remove('hidden');
+      out.innerHTML = `<strong>Extracted Lease Summary (Offline)</strong><br/>Rent: ₹${rent} • Deposit: ₹${deposit}<br/>Due Date: ${due} • Lock-In: ${lockIn}<br/>${flag}`;
+    }
+
+    // Property AI Assistant
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="bubble user">${q}</div>`;
+      inp.value = '';
+      const s = q.toLowerCase();
+      let ans = 'I can help with Rent payment, TNEB EB bills, Maintenance tickets, E-Sign, Visitors, IoT usage, or Emergency SOS.';
+      if (s.includes('rent')) ans = 'Go to Hub → Rent Payment to pay via UPI/Card or record an offline receipt.';
+      else if (s.includes('eb') || s.includes('tneb') || s.includes('electric')) ans = 'Open Bills/IoT tab → EB Bill Direct TNEB Link to open TANGEDCO portal and save your consumer number.';
+      else if (s.includes('sos') || s.includes('emergency')) ans = 'Tap the red SOS button in the top-right header to alert the owner and security immediately.';
+      else if (s.includes('visitor') || s.includes('qr')) ans = 'Open Extras → Visitor & QR Pass to generate an offline gate pass code.';
+      else if (s.includes('leak') || s.includes('repair') || s.includes('ticket')) ans = 'Use Ticket AI to describe or photograph the issue. It auto-assigns a technician!';
+      box.innerHTML += `<div class="bubble bot">${ans}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Digital Twin
+    const twinData = [
+      { id: '101', cls: 'ok', info: 'Flat 101 • Occupied • Rent Paid' },
+      { id: '102', cls: 'ok', info: 'Flat 102 • Occupied • Rent Paid' },
+      { id: '104', cls: 'vacant', info: 'Flat 104 • Vacant • Ready to list' },
+      { id: '108', cls: 'crit', info: 'Flat 108 • CRITICAL Electrical Ticket (Suresh assigned)' },
+      { id: '201', cls: 'ok', info: 'Flat 201 • Occupied • Rent Paid' },
+      { id: '204', cls: 'warn', info: 'Flat 204 • Plumbing Ticket Open • Rent ₹14,500 due' },
+      { id: '301', cls: 'ok', info: 'Flat 301 • Occupied • Rent Paid' },
+      { id: '302', cls: 'ok', info: 'Flat 302 • Occupied • Carpentry Resolved' }
+    ];
+    function renderTwin() {
+      const g = document.getElementById('twinGrid');
+      g.innerHTML = '';
+      twinData.forEach(u => {
+        const d = document.createElement('div');
+        d.className = `twin-unit ${u.cls}`;
+        d.textContent = u.id;
+        d.onclick = () => {
+          document.querySelectorAll('.twin-unit').forEach(x => x.classList.remove('selected'));
+          d.classList.add('selected');
+          document.getElementById('twinInfo').innerHTML = `<strong>${u.info}</strong>`;
+        };
+        g.appendChild(d);
+      });
+    }
+
+    // Visitor Management
+    function renderVisitors() {
+      const list = document.getElementById('visitorList');
+      list.innerHTML = visitors.map(v =>
+        `<div class="card" style="padding:9px;display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="ticket-title">${v.name}</div><div class="ticket-meta">${v.flat} • ${v.time}</div></div>
+          <span class="badge INFO">${v.code}</span>
+        </div>`
+      ).join('');
+    }
+    function addVisitor() {
+      const name = document.getElementById('visName').value.trim();
+      const flat = document.getElementById('visFlat').value.trim() || 'Flat 204';
+      if (!name) return;
+      const code = 'NG-' + Math.floor(1000 + Math.random() * 8999);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      visitors.unshift({ name, flat, time, code });
+      localStorage.setItem('nestguard_visitors_v1', JSON.stringify(visitors.slice(0, 6)));
+      document.getElementById('visName').value = '';
+      const qr = document.getElementById('qrPreview');
+      qr.classList.remove('hidden');
+      qr.innerHTML = `<strong>QR Pass Generated: ${code}</strong><br/>Valid for ${name} → ${flat}`;
+      renderVisitors();
+    }
+
+    // Smart Security
+    function simulateAnomaly() {
+      const el = document.getElementById('secStatus');
+      const warn = Math.random() > 0.45;
+      el.className = 'preview-box ' + (warn ? 'warn-box' : 'ok-box');
+      el.textContent = warn ? '⚠️ Motion detected near CAM-02 Parking. Review recommended.' : '✅ All 4 CCTV zones clear. No unusual activity detected.';
+    }
+
+    // Marketplace
+    function renderMarket() {
+      const list = document.getElementById('marketList');
+      list.innerHTML = marketItems.map(m =>
+        `<div class="card" style="padding:9px;display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="ticket-title">${m.title}</div><div class="ticket-meta">Posted by ${m.by}</div></div>
+          <span class="badge NORMAL">${m.price}</span>
+        </div>`
+      ).join('');
+    }
+    function addMarketItem() {
+      const title = document.getElementById('mktTitle').value.trim();
+      const price = document.getElementById('mktPrice').value.trim() || 'Contact';
+      if (!title) return;
+      marketItems.unshift({ title, price, by: isOwner ? 'Owner' : 'Flat 204' });
+      localStorage.setItem('nestguard_market_v1', JSON.stringify(marketItems.slice(0, 8)));
+      document.getElementById('mktTitle').value = '';
+      document.getElementById('mktPrice').value = '';
+      renderMarket();
+    }
+
+    // SOS Modal
+    function openSosModal() { document.getElementById('sosModal').classList.remove('hidden'); }
+    function closeSosModal() { document.getElementById('sosModal').classList.add('hidden'); }
+    function triggerSos() {
+      document.getElementById('sosStatus').innerHTML = `🚨 <strong>ALERT SENT!</strong> Owner & Security notified at ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}.`;
+    }
+
+    // Hackathon Feature: Outage Mesh Board
+    let outages = JSON.parse(localStorage.getItem('nestguard_outages_v1') || '[{"type":"Power Cut (TNEB)","eta":"ETA: 35 min • DG Backup 82%","time":"07:05 PM"}]');
+    function renderOutages() {
+      const list = document.getElementById('outageList');
+      list.innerHTML = outages.map(o =>
+        `<div class="card" style="padding:9px;display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="ticket-title">${o.type}</div><div class="ticket-meta">${o.eta} • ${o.time}</div></div>
+          <span class="badge HIGH">Active</span>
+        </div>`
+      ).join('');
+    }
+    function postOutage() {
+      const type = document.getElementById('outageType').value;
+      const eta = document.getElementById('outageEta').value.trim() || 'ETA: TBD';
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      outages.unshift({ type, eta, time });
+      localStorage.setItem('nestguard_outages_v1', JSON.stringify(outages.slice(0, 5)));
+      renderOutages();
+    }
+
+    // Hackathon Feature: Owner ROI & Revenue Simulator
+    function calcRoi() {
+      const rent = parseInt(document.getElementById('roiRent').value);
+      const occ = parseInt(document.getElementById('roiOcc').value);
+      const maint = parseInt(document.getElementById('roiMaint').value);
+      document.getElementById('roiRentVal').textContent = '₹' + rent.toLocaleString('en-IN');
+      document.getElementById('roiOccVal').textContent = `${occ} / 12`;
+      document.getElementById('roiMaintVal').textContent = '₹' + maint.toLocaleString('en-IN');
+      const gross = rent * occ;
+      const net = gross - maint;
+      const annual = net * 12;
+      const occPct = Math.round((occ / 12) * 100);
+      document.getElementById('roiOutput').innerHTML =
+        `<strong>Gross Monthly: ₹${gross.toLocaleString('en-IN')}</strong> (${occPct}% occupied)<br/>` +
+        `Net Monthly Profit: <strong>₹${net.toLocaleString('en-IN')}</strong><br/>` +
+        `Projected Annual Net: <strong>₹${annual.toLocaleString('en-IN')}</strong>`;
+    }
+
+    // Offline P2P Sync
+    function exportSyncToken() {
+      const payload = {
+        v: 1,
+        ts: new Date().toISOString(),
+        tickets,
+        tneb: localStorage.getItem('nestguard_tneb_no') || ''
+      };
+      const token = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById('syncTokenBox').value = token;
+      const msg = document.getElementById('syncMsg');
+      msg.classList.remove('hidden');
+      msg.textContent = `Sync token generated (${tickets.length} tickets). Share via WhatsApp / Nearby Share.`;
+    }
+
+    function copySyncToken() {
+      const box = document.getElementById('syncTokenBox');
+      if (!box.value) return;
+      navigator.clipboard?.writeText(box.value);
+      const msg = document.getElementById('syncMsg');
+      msg.classList.remove('hidden');
+      msg.textContent = 'Sync token copied to clipboard!';
+    }
+
+    function importSyncToken() {
+      const raw = document.getElementById('syncTokenBox').value.trim();
+      const msg = document.getElementById('syncMsg');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (Array.isArray(data.tickets)) {
+          tickets = data.tickets;
+          saveLocal();
+          renderTickets();
+        }
+        if (data.tneb) {
+          localStorage.setItem('nestguard_tneb_no', data.tneb);
+          document.getElementById('tnebNo').value = data.tneb;
+        }
+        msg.classList.remove('hidden');
+        msg.textContent = `Merged ${tickets.length} tickets from snapshot (${new Date(data.ts).toLocaleTimeString()}).`;
+      } catch (e) {
+        msg.classList.remove('hidden');
+        msg.textContent = 'Invalid sync token. Please check and try again.';
+      }
+    }
+
+    // Eco-Score & Carbon Saver
+    function calcEcoScore() {
+      const elecText = document.getElementById('iotElecText').textContent || '145';
+      const kwh = parseInt(elecText, 10) || 145;
+      const savedKwh = Math.max(10, 250 - kwh);
+      const co2Kg = (savedKwh * 0.82).toFixed(1);
+      const grade = kwh < 160 ? 'A+ (Eco Champion)' : (kwh < 210 ? 'A (Efficient)' : 'B (Moderate)');
+      document.getElementById('ecoSummary').innerHTML =
+        `<strong>Building Eco Rating: ${grade}</strong><br/>` +
+        `Est. CO₂ Saved This Month: <strong>${co2Kg} kg</strong><br/>` +
+        `Tip: Shift heavy appliance use to off-peak hours to save ~₹420/mo.`;
+    }
+
+    // Init
+    document.getElementById('tnebNo').value = localStorage.getItem('nestguard_tneb_no') || '';
+    renderTickets();
+    calcSplit();
+    renderTwin();
+    renderVisitors();
+    renderMarket();
+    renderOutages();
+    calcRoi();
+    calcEcoScore();
+  </script>
+</body>
+</html>

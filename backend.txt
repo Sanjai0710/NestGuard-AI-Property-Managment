@@ -1,0 +1,40 @@
+NESTGUARD AI — BACKEND / DATA LAYER ARCHITECTURE (.TXT)
+========================================================
+
+NestGuard AI is designed as a 100% OFFLINE-FIRST, ZERO-CLOUD application.
+There is no remote backend server required; all persistence, AI triage,
+pixel-diffing, lease parsing, and P2P sync run locally in the browser.
+
+
+1. CLIENT-SIDE STORAGE (localStorage)
+-------------------------------------
+- nestguard_ai_tickets_v1 : JSON array of maintenance tickets
+    { id, title, category, urgency, unit, status, assignedTo }
+- nestguard_tneb_no       : Saved TNEB consumer number string
+- nestguard_visitors_v1   : JSON array of visitor QR passes & entry/exit logs
+- nestguard_market_v1     : JSON array of Tenant Community Marketplace posts
+- nestguard_outages_v1    : JSON array of Power & Water Outage Mesh notices
+- nestguard_rent_paid_v1  : Recorded rent payment history
+
+
+2. ON-DEVICE PROCESSING MODULES (No API Calls)
+----------------------------------------------
+- Snap-to-Ticket Classifier : Keyword-based category & urgency engine
+- Voice Triage              : Browser Web Speech API (SpeechRecognition)
+- Dispute Shield            : HTML5 Canvas 64x64 pixel-diff comparator
+- Zero-Cloud Lease Analyzer : Regex-based term & penalty clause extractor
+- Offline P2P Sync          : Base64-encoded JSON snapshot export/import
+- Eco-Score Calculator      : IoT kWh & CO2 savings estimator
+
+
+3. OPTIONAL FUTURE BACKEND (Vercel Serverless / Node.js)
+--------------------------------------------------------
+If you later want cloud sync, you can add /api/sync.js on Vercel:
+
+  export default function handler(req, res) {
+    if (req.method === 'POST') {
+      // Save req.body (tickets, rent, visitors) to your database
+      return res.status(200).json({ ok: true, syncedAt: new Date().toISOString() });
+    }
+    return res.status(200).json({ status: 'NestGuard AI API ready' });
+  }
