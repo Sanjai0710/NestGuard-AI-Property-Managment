@@ -8,7 +8,6 @@ built for owners and tenants. It runs entirely in the browser using localStorage
 on-device heuristics, canvas pixel-diffing, and Web Speech APIs — no backend required.
 
 Live Demo:        https://nestguard-4ntz58jsy-sanjai-b5e5.vercel.app
-Production Alias: https://rohitha.cv
 
 
 CORE FEATURES
